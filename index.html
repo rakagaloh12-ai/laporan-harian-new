@@ -3,25 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#03120d" />
   <title>Portal Laporan Harian — PBN &amp; PJM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1c2842;
-      --border: #2a3958;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-dark: #2563eb;
-      --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.14);
+      --bg: #03120d;
+      --bg-deep: #020c09;
+      --surface: #072119;
+      --surface-2: #0c3125;
+      --surface-glass: rgba(8, 36, 27, 0.85);
+      --border: #17523f;
+      --border-soft: rgba(46, 230, 180, 0.24);
+      --text: #ecfdf5;
+      --muted: #84b3a3;
+      --primary: #22d3a8;
+      --primary-strong: #10b981;
+      --primary-ink: #022118;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.16);
       --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.15);
       --radius: 14px;
       --nav-h: 66px;
     }
@@ -40,11 +47,13 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     body {
       padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);
+      background-image: radial-gradient(circle at 50% 0%, #093a2b 0%, var(--bg) 52%, var(--bg-deep) 100%);
+      min-height: 100vh;
     }
 
     /* Wajib 16px agar HP (iOS/Android/Telegram WebView) tidak auto-zoom */
@@ -52,68 +61,276 @@
       font-family: inherit;
       font-size: 16px;
     }
+    button { cursor: pointer; }
 
-    button {
-      cursor: pointer;
-    }
-
-    /* ===== SPLASH SCREEN ===== */
-    #splash {
+    /* ============================================= */
+    /* WELCOME SCREEN (DARK EMERALD INDUSTRIAL)      */
+    /* ============================================= */
+    #welcomeScreen {
       position: fixed;
       inset: 0;
-      z-index: 2000;
-      background: radial-gradient(circle at top, #1d3566 0%, #0b1120 70%);
+      z-index: 1500;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 42%, #0a4232 0%, #041d15 48%, #020c09 100%);
+      overflow: hidden;
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
     }
-    #splash.hide {
+    #welcomeScreen.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-    }
-    .splash-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #3b82f6, #10b981);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.35);
-      animation: popIn 0.45s ease;
-    }
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    #splash h2 {
-      margin: 0 0 4px;
-      font-size: 19px;
-      font-weight: 800;
-    }
-    #splash p {
-      margin: 0;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.3px;
+      transform: scale(1.03);
     }
 
-    /* ===== HEADER ===== */
+    .factory-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 220px;
+      pointer-events: none;
+      opacity: 0.32;
+      z-index: 0;
+    }
+
+    .wl-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .wl-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .wl-menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .wl-clock {
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a7f3d0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .wl-dev-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(46, 230, 180, 0.4);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wl-dev-btn:active, .wl-menu-btn:active {
+      transform: scale(0.96);
+    }
+
+    .wl-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: auto 0;
+      padding: 18px 0;
+    }
+    .hex-badge {
+      width: 118px;
+      height: 118px;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 0 22px rgba(46, 230, 180, 0.28));
+      animation: floatBadge 3.8s ease-in-out infinite;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .wl-co-pill {
+      display: inline-block;
+      max-width: 100%;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(7, 33, 25, 0.78);
+      border: 1px solid var(--border);
+      color: #b7ebd6;
+      font-size: clamp(10.5px, 2.9vw, 12px);
+      font-weight: 600;
+      letter-spacing: 0.15px;
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .wl-title {
+      font-family: "Pacifico", "Brush Script MT", "Segoe Script", cursive;
+      font-size: clamp(48px, 14vw, 64px);
+      font-weight: 400;
+      line-height: 1.15;
+      color: #79f2cf;
+      margin: 0 0 28px;
+      text-shadow: 0 0 28px rgba(46, 230, 180, 0.28);
+      letter-spacing: 0.5px;
+    }
+
+    .wl-cta {
+      border: none;
+      border-radius: 999px;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-ink);
+      background: linear-gradient(135deg, #3ef0c0 0%, #10b981 100%);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.36);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .wl-cta:active {
+      transform: scale(0.97);
+    }
+
+    .wl-footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .wl-footer strong {
+      display: block;
+      color: #f0fdf8;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 1px 0 3px;
+    }
+    .wl-footer .copy {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    /* ============================================= */
+    /* SIDE DRAWER MENU                              */
+    /* ============================================= */
+    #drawerBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1750;
+      background: rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #drawerBackdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #sideDrawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 272px;
+      max-width: 82vw;
+      z-index: 1800;
+      background: #051912;
+      border-right: 1px solid var(--border);
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    #sideDrawer.open {
+      transform: translateX(0);
+    }
+    .drawer-brand {
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .drawer-brand strong {
+      display: block;
+      font-size: 15px;
+      color: #a7f3d0;
+    }
+    .drawer-brand span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .drawer-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 4px;
+    }
+    .drawer-item:hover, .drawer-item:active {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .drawer-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================= */
+    /* APP HEADER                                    */
+    /* ============================================= */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(3, 18, 13, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 12px;
     }
     .header-inner {
       max-width: 680px;
@@ -121,24 +338,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .hdr-menu {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
     }
     .brand-sub {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      color: #60a5fa;
-      letter-spacing: 0.45px;
+      color: #6ee7b7;
+      letter-spacing: 0.25px;
       text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 240px;
+      line-height: 1.2;
     }
     .brand-title {
       margin: 1px 0 0;
       font-size: 16px;
       font-weight: 800;
       color: var(--text);
+      line-height: 1.15;
     }
     .conn-pill {
       display: inline-flex;
@@ -149,7 +383,7 @@
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       white-space: nowrap;
       flex-shrink: 0;
@@ -160,10 +394,12 @@
       border-radius: 50%;
       background: var(--warning);
     }
-    .dot.ok { background: var(--success); }
+    .dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
     .dot.err { background: var(--danger); }
 
-    /* ===== LAYOUT & PANELS ===== */
+    /* ============================================= */
+    /* LAYOUT & CARDS                                */
+    /* ============================================= */
     .container {
       max-width: 680px;
       margin: 0 auto;
@@ -184,22 +420,22 @@
       margin-bottom: 12px;
     }
 
-    /* ===== STATS GRID ===== */
+    /* STATS */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 12px;
     }
     .stat-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 6px;
+      padding: 9px 4px;
       text-align: center;
     }
     .stat-num {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       line-height: 1.1;
     }
@@ -210,11 +446,11 @@
       font-weight: 600;
     }
 
-    /* ===== FILTER CHIPS ===== */
+    /* SEARCH & 4-COLUMN CHIPS (TIDAK KEPOTONG) */
     .toolbar {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .search-input {
       flex: 1;
@@ -226,34 +462,39 @@
       padding: 9px 12px;
       min-height: 42px;
     }
+    .search-input::placeholder { color: #5b8778; }
     .search-input:focus { outline: none; border-color: var(--primary); }
 
-    .chips-row {
-      display: flex;
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
+      margin-bottom: 12px;
     }
-    .chips-row::-webkit-scrollbar { display: none; }
+    .chips-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
     .chip {
-      flex-shrink: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
     }
     .chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+      background: linear-gradient(135deg, #2ee6b4 0%, #10b981 100%);
+      border-color: transparent;
+      color: var(--primary-ink);
     }
 
-    /* ===== REPORT CARDS ===== */
+    /* REPORT CARDS */
     .report-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -266,7 +507,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .form-no {
       font-size: 15px;
@@ -274,8 +515,9 @@
       color: #fff;
     }
     .meta-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
+      line-height: 1.35;
     }
     .badge {
       display: inline-flex;
@@ -283,14 +525,15 @@
       gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .badge-wait { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-ok { background: var(--success-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-rev { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .badge-info { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-wait { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .badge-ok { background: var(--success-bg); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .badge-rev { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .badge-info { background: rgba(46, 230, 180, 0.14); color: #a7f3d0; border: 1px solid var(--border-soft); }
 
     .approver-strip {
       display: grid;
@@ -302,8 +545,8 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 11px;
+      padding: 6px 9px;
+      font-size: 11.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -311,15 +554,14 @@
     }
     .apr-pill.done {
       background: var(--success-bg);
-      border-color: rgba(16, 185, 129, 0.35);
+      border-color: rgba(52, 211, 153, 0.4);
       color: #6ee7b7;
     }
     .apr-pill.rev {
       background: var(--danger-bg);
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.4);
       color: #fca5a5;
     }
-
     .revisi-note {
       background: var(--danger-bg);
       border-left: 3px solid var(--danger);
@@ -329,21 +571,21 @@
       color: #fecaca;
       margin: 6px 0 8px;
     }
-
     .card-actions {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       margin-top: 8px;
+      align-items: center;
     }
 
-    /* ===== BUTTONS ===== */
+    /* BUTTONS */
     .btn {
       border: none;
       border-radius: 10px;
       min-height: 44px;
       padding: 0 14px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       display: inline-flex;
       align-items: center;
@@ -352,22 +594,39 @@
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
     .btn-sm {
       min-height: 36px;
       padding: 0 11px;
       font-size: 12px;
-      border-radius: 8px;
+      border-radius: 9px;
     }
     .btn-block { width: 100%; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--success); color: #052e1f; }
-    .btn-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .btn-warn { background: var(--warning-bg); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2ee6b4 0%, #10b981 100%);
+      color: var(--primary-ink);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-success {
+      background: var(--primary-strong);
+      color: #022118;
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+    }
+    .btn-warn {
+      background: var(--warning-bg);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
 
-    /* ===== FORMS ===== */
+    /* FORMS */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -382,42 +641,36 @@
     }
     .ctrl {
       width: 100%;
-      background: var(--bg);
+      background: #041510;
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
       padding: 10px 11px;
       min-height: 44px;
     }
-    textarea.ctrl {
-      min-height: 68px;
-      resize: vertical;
-    }
-    .ctrl:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    textarea.ctrl { min-height: 68px; resize: vertical; }
+    .ctrl:focus { outline: none; border-color: var(--primary); }
 
     .shift-banner {
       margin-top: 10px;
       padding: 8px 11px;
       border-radius: 9px;
-      background: rgba(59, 130, 246, 0.13);
-      border: 1px solid rgba(59, 130, 246, 0.3);
+      background: rgba(46, 230, 180, 0.11);
+      border: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
       gap: 8px;
+      color: #a7f3d0;
     }
     .shift-banner.jumat {
       background: var(--warning-bg);
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(245, 158, 11, 0.42);
       color: #fde68a;
     }
-
     .edit-banner {
-      background: rgba(245, 158, 11, 0.15);
+      background: var(--warning-bg);
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a;
       border-radius: 12px;
@@ -429,7 +682,6 @@
       gap: 8px;
       font-size: 12px;
     }
-
     .draft-bar {
       display: flex;
       justify-content: space-between;
@@ -440,7 +692,7 @@
       color: #6ee7b7;
     }
 
-    /* ===== TASK BUILDER ===== */
+    /* TASK BUILDER */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -448,11 +700,7 @@
       gap: 8px;
       margin: 12px 0 8px;
     }
-    .section-head h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-    }
+    .section-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
     .task-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -470,12 +718,9 @@
     .task-num {
       font-size: 12px;
       font-weight: 800;
-      color: #60a5fa;
+      color: #6ee7b7;
     }
-    .task-tools {
-      display: flex;
-      gap: 4px;
-    }
+    .task-tools { display: flex; gap: 4px; }
     .icon-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -487,7 +732,7 @@
     }
     .icon-btn.del {
       background: var(--danger-bg);
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.35);
       color: #fca5a5;
     }
     .quick-times {
@@ -506,7 +751,7 @@
       font-weight: 600;
     }
 
-    /* ===== PIN LOCK CARD ===== */
+    /* PIN LOCK */
     .pin-box {
       max-width: 360px;
       margin: 24px auto;
@@ -521,7 +766,7 @@
       text-align: center;
       letter-spacing: 8px;
       font-weight: 800;
-      background: var(--bg);
+      background: #041510;
       border: 1px solid var(--border);
       border-radius: 12px;
       color: var(--text);
@@ -539,7 +784,7 @@
       margin-bottom: 14px;
     }
 
-    /* ===== LOG LIST ===== */
+    /* LOGS */
     .log-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -559,21 +804,21 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       color: #fca5a5;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.35);
       padding: 6px 8px;
       border-radius: 6px;
       margin-top: 5px;
       word-break: break-word;
     }
 
-    /* ===== BOTTOM NAV ===== */
+    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 60;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(3, 18, 13, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -602,16 +847,16 @@
     }
     .nav-btn .ico { font-size: 18px; line-height: 1.1; }
     .nav-btn.active {
-      background: rgba(59, 130, 246, 0.16);
-      color: #60a5fa;
+      background: rgba(46, 230, 180, 0.14);
+      color: #6ee7b7;
     }
 
-    /* ===== MODAL ===== */
+    /* MODAL */
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 300;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -640,11 +885,11 @@
     }
     .modal-head h3 { margin: 0; font-size: 15px; }
 
-    /* ===== PREVIEW A4 LANDSCAPE ===== */
+    /* PREVIEW A4 LANDSCAPE */
     .a4-scroll {
       width: 100%;
       overflow-x: auto;
-      background: #e2e8f0;
+      background: #dce5e1;
       border-radius: 8px;
       padding: 10px;
     }
@@ -658,72 +903,20 @@
       font-family: Arial, Helvetica, sans-serif;
       font-size: 11px;
     }
-    .a4-paper h4 {
-      text-align: center;
-      margin: 0;
-      font-size: 14px;
-      letter-spacing: 0.4px;
-    }
-    .a4-paper .a4-co {
-      text-align: center;
-      font-weight: bold;
-      font-size: 11px;
-      margin: 2px 0 10px;
-    }
-    .a4-meta {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 8px;
-      font-size: 10.5px;
-      font-weight: bold;
-    }
+    .a4-paper h4 { text-align: center; margin: 0; font-size: 14px; letter-spacing: 0.4px; }
+    .a4-paper .a4-co { text-align: center; font-weight: bold; font-size: 11px; margin: 2px 0 10px; }
+    .a4-meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 10.5px; font-weight: bold; }
     .a4-meta td { padding: 1px 4px; }
-    .a4-tbl {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .a4-tbl th, .a4-tbl td {
-      border: 1px solid #000;
-      padding: 4px 6px;
-      vertical-align: middle;
-      font-size: 10px;
-    }
-    .a4-tbl th {
-      background: #d9e1f2;
-      text-align: center;
-      font-weight: bold;
-    }
-    .a4-sig {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      table-layout: fixed;
-    }
-    .a4-sig td {
-      border: 1px solid #999;
-      padding: 6px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 10px;
-    }
-    .stamp-ok {
-      color: #137333;
-      font-weight: bold;
-      font-size: 9.5px;
-    }
-    .stamp-wait {
-      color: #6b7280;
-      font-size: 9.5px;
-    }
+    .a4-tbl { width: 100%; border-collapse: collapse; }
+    .a4-tbl th, .a4-tbl td { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; font-size: 10px; }
+    .a4-tbl th { background: #d9e1f2; text-align: center; font-weight: bold; }
+    .a4-sig { width: 100%; border-collapse: collapse; margin-top: 12px; table-layout: fixed; }
+    .a4-sig td { border: 1px solid #999; padding: 6px; text-align: center; vertical-align: middle; font-size: 10px; }
+    .stamp-ok { color: #137333; font-weight: bold; font-size: 9.5px; }
+    .stamp-wait { color: #6b7280; font-size: 9.5px; }
 
-    /* ===== TEMPLATE GRID ===== */
-    .tpl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 55vh;
-      overflow-y: auto;
-    }
+    /* TEMPLATES */
+    .tpl-list { display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow-y: auto; }
     .tpl-item {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -738,15 +931,15 @@
       gap: 8px;
     }
 
-    /* ===== TOAST ===== */
+    /* TOAST */
     #toast {
       position: fixed;
-      top: 14px;
+      top: calc(14px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 999;
+      z-index: 2000;
       max-width: 92vw;
-      background: #1e293b;
+      background: #0c3125;
       color: #fff;
       border: 1px solid var(--primary);
       border-radius: 11px;
@@ -754,11 +947,11 @@
       font-size: 13px;
       font-weight: 600;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
       display: none;
     }
     #toast.err { border-color: var(--danger); background: #3b171b; }
-    #toast.ok { border-color: var(--success); background: #0f2e24; }
+    #toast.ok { border-color: var(--success); background: #0a3626; }
 
     .empty-state {
       text-align: center;
@@ -771,12 +964,74 @@
 </head>
 <body>
 
-  <!-- SPLASH -->
-  <div id="splash">
-    <div class="splash-logo">📋</div>
-    <h2>Portal Laporan Harian</h2>
-    <p>PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
-  </div>
+  <!-- ===================================== -->
+  <!-- WELCOME SCREEN                        -->
+  <!-- ===================================== -->
+  <section id="welcomeScreen">
+    <div class="wl-top">
+      <div class="wl-left">
+        <button type="button" class="wl-menu-btn" onclick="openDrawer()" aria-label="Buka Menu">≡</button>
+        <div id="liveClock" class="wl-clock">--:--:-- WIB</div>
+      </div>
+      <button type="button" id="welcomeDevBtn" class="wl-dev-btn" onclick="enterApp('input')">
+        <span id="welcomeDevIcon">🔒</span> Developer
+      </button>
+    </div>
+
+    <div class="wl-center">
+      <!-- Logo Hexagon Industri -->
+      <svg class="hex-badge" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(12, 54, 41, 0.72)" stroke="#1cd6b4" stroke-width="3.5" stroke-linejoin="round" />
+        <polygon points="60,15 100,37.5 100,82.5 60,105 20,82.5 20,37.5" fill="none" stroke="#42e8c0" stroke-width="1.5" stroke-opacity="0.55" stroke-linejoin="round" />
+        <!-- Siluet Pabrik -->
+        <path d="M36 80V54L50 62V54L64 62V40H74V80H36Z" fill="#46f0c4" />
+        <rect x="44" y="67" width="7" height="7" rx="1.5" fill="#072119" />
+        <rect x="55" y="67" width="7" height="7" rx="1.5" fill="#072119" />
+        <rect x="66" y="48" width="4.5" height="7" rx="1" fill="#072119" />
+      </svg>
+
+      <div class="wl-co-pill">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</div>
+      <h1 class="wl-title">Welcome</h1>
+
+      <button type="button" class="wl-cta" onclick="enterApp('laporan')">
+        Masuk Laporan Harian <span>→</span>
+      </button>
+    </div>
+
+    <footer class="wl-footer">
+      <span>Dibuat oleh</span>
+      <strong>Raka Galoh Setyawan</strong>
+      <div class="copy">© 2026 PT Premier Boga Nusantara • v2.0</div>
+    </footer>
+
+    <!-- Siluet Pabrik Latar Bawah -->
+    <svg class="factory-bg" viewBox="0 0 400 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 180V126H32V52H64V118L108 92V122L156 92V122L204 92V122L252 92V180H0Z" fill="#0d3d2f" />
+      <path d="M220 180V116L278 86V116L334 86V116L382 86V40H400V180H220Z" fill="#0a3327" />
+      <rect x="275" y="132" width="18" height="22" rx="2" fill="#041913" />
+      <rect x="305" y="132" width="18" height="22" rx="2" fill="#041913" />
+    </svg>
+  </section>
+
+  <!-- ===================================== -->
+  <!-- SIDE DRAWER                           -->
+  <!-- ===================================== -->
+  <div id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside id="sideDrawer">
+    <div class="drawer-brand">
+      <strong>Portal Laporan Harian</strong>
+      <span>PBN &amp; PJM • v2.0</span>
+    </div>
+    <button type="button" class="drawer-item" onclick="showWelcome()">🏠 Halaman Welcome</button>
+    <button type="button" class="drawer-item" onclick="enterApp('laporan')">📋 Daftar Laporan</button>
+    <button type="button" class="drawer-item" onclick="enterApp('input')">✏️ Isi Form (Developer)</button>
+    <button type="button" class="drawer-item" onclick="enterApp('log')">🔔 Aktivitas &amp; Error Log</button>
+    <button type="button" class="drawer-item" onclick="closeDrawer(); pingServer(true);">🔄 Cek Koneksi Server</button>
+    <div class="drawer-foot">
+      Pelapor: <strong style="color:#ecfdf5;">Raka Galoh Setyawan</strong><br />
+      Approver: M Restu A &amp; Wiwi Juwita
+    </div>
+  </aside>
 
   <!-- TOAST -->
   <div id="toast"></div>
@@ -784,9 +1039,12 @@
   <!-- HEADER -->
   <header class="app-header">
     <div class="header-inner">
-      <div style="min-width:0;">
-        <div class="brand-sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</div>
-        <h1 class="brand-title">Laporan Harian</h1>
+      <div class="header-left">
+        <button type="button" class="hdr-menu" onclick="openDrawer()" aria-label="Menu">≡</button>
+        <div style="min-width:0;">
+          <div class="brand-sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</div>
+          <h1 class="brand-title">Laporan Harian</h1>
+        </div>
       </div>
       <div class="conn-pill" onclick="pingServer(true)">
         <span id="connDot" class="dot"></span>
@@ -825,11 +1083,11 @@
         <button type="button" class="btn btn-secondary" style="min-height:42px; padding:0 12px;" onclick="loadReports(true)">🔄</button>
       </div>
 
-      <div class="chips-row">
+      <div class="chips-grid">
         <button type="button" class="chip active" data-filter="ALL" onclick="setFilter('ALL')">Semua</button>
-        <button type="button" class="chip" data-filter="MENUNGGU_APPROVAL" onclick="setFilter('MENUNGGU_APPROVAL')">⏳ Menunggu</button>
-        <button type="button" class="chip" data-filter="APPROVED" onclick="setFilter('APPROVED')">✅ Approved</button>
-        <button type="button" class="chip" data-filter="REVISI" onclick="setFilter('REVISI')">⚠️ Revisi</button>
+        <button type="button" class="chip" data-filter="MENUNGGU_APPROVAL" onclick="setFilter('MENUNGGU_APPROVAL')">Menunggu</button>
+        <button type="button" class="chip" data-filter="APPROVED" onclick="setFilter('APPROVED')">Approved</button>
+        <button type="button" class="chip" data-filter="REVISI" onclick="setFilter('REVISI')">Revisi</button>
       </div>
 
       <div id="reportList">
@@ -845,9 +1103,9 @@
       <!-- LOCKED STATE -->
       <div id="pinGate" class="pin-box">
         <div style="font-size:36px;">🔒</div>
-        <h3 style="margin:8px 0 4px; font-size:17px;">Menu Input Khusus</h3>
+        <h3 style="margin:8px 0 4px; font-size:17px;">Akses Developer / Input</h3>
         <p style="margin:0; font-size:12px; color:var(--muted);">
-          Masukkan PIN untuk mengisi, mengedit, menghapus, atau mengirim ulang PDF laporan.
+          Masukkan PIN untuk mengisi, mengedit, menghapus, atau mengirim ulang PDF laporan yang sudah approved.
         </p>
         <input id="pinInput" type="password" inputmode="numeric" maxlength="10" class="pin-field" placeholder="••••" />
         <div>
@@ -892,7 +1150,7 @@
 
           <div id="shiftBanner" class="shift-banner">
             <span id="fHariLabel">Hari: -</span>
-            <strong id="fJamLabel">06:30 WIB - 17:00 WIB</strong>
+            <strong id="fJamLabel">06:30 - 17:00 WIB</strong>
           </div>
 
           <div style="margin-top:10px;">
@@ -941,7 +1199,7 @@
         <button type="button" class="btn btn-secondary btn-sm" onclick="loadLogs(true)">🔄 Refresh</button>
       </div>
 
-      <div class="chips-row">
+      <div class="chips-row-2">
         <button type="button" class="chip active" id="subTabInbox" onclick="switchLogTab('inbox')">📥 Inbox &amp; Approval</button>
         <button type="button" class="chip" id="subTabError" onclick="switchLogTab('errors')">🚨 Error Log</button>
       </div>
@@ -1063,9 +1321,6 @@
       'Pengisian Sabun Dan Tissue Ruang Sanitasi'
     ];
 
-    // ========================================================
-    // STATE APLIKASI
-    // ========================================================
     let state = {
       reports: [],
       filter: 'ALL',
@@ -1087,7 +1342,7 @@
     let lastErrorSentAt = 0;
 
     // ========================================================
-    // GLOBAL ERROR MONITOR -> KIRIM KE DB_ErrorLog & DM DEV
+    // GLOBAL ERROR MONITOR -> DB_ErrorLog & DM DEV
     // ========================================================
     window.addEventListener('error', (ev) => {
       reportClientError(ev.message || 'Window error', `${ev.filename || ''}:${ev.lineno || ''}`);
@@ -1099,7 +1354,7 @@
 
     function reportClientError(errMsg, context) {
       const now = Date.now();
-      if (now - lastErrorSentAt < 10000) return; // Anti-spam 10 detik
+      if (now - lastErrorSentAt < 10000) return;
       lastErrorSentAt = now;
       fetch(API_URL, {
         method: 'POST',
@@ -1113,29 +1368,77 @@
     }
 
     // ========================================================
+    // JAM LIVE WIB & NAVIGASI WELCOME / DRAWER
+    // ========================================================
+    function updateLiveClock() {
+      const el = document.getElementById('liveClock');
+      if (!el) return;
+      try {
+        const jam = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(new Date());
+        el.textContent = `${jam} WIB`;
+      } catch (_) {
+        el.textContent = '--:--:-- WIB';
+      }
+    }
+
+    function openDrawer() {
+      document.getElementById('sideDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('sideDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function showWelcome() {
+      closeDrawer();
+      document.getElementById('welcomeScreen').classList.remove('hide');
+    }
+    function enterApp(targetTab) {
+      closeDrawer();
+      document.getElementById('welcomeScreen').classList.add('hide');
+      switchTab(targetTab || 'laporan');
+    }
+
+    function updateDevBadge() {
+      const ico = document.getElementById('welcomeDevIcon');
+      if (ico) ico.textContent = state.pin ? '🔓' : '🔒';
+    }
+
+    // ========================================================
     // INIT & TELEGRAM MINI APP SUPPORT
     // ========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
       try {
         if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
+          const tg = window.Telegram.WebApp;
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#03120d');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#03120d');
         }
       } catch (_) {}
 
-      // Pulihkan PIN jika tersimpan
       const savedPin = sessionStorage.getItem(PIN_SESSION_KEY) || localStorage.getItem(PIN_LOCAL_KEY) || '';
       if (savedPin) {
         state.pin = savedPin;
         showInputUnlocked();
       }
+      updateDevBadge();
 
-      // Bind Enter di input PIN
       document.getElementById('pinInput').addEventListener('keyup', (e) => {
         if (e.key === 'Enter') verifyPin();
       });
 
-      // Bind tombol Konfirmasi modal
       document.getElementById('btnConfirmYes').addEventListener('click', () => {
         closeModal('modalConfirm');
         if (typeof confirmCallback === 'function') {
@@ -1145,21 +1448,14 @@
         }
       });
 
-      // Load draft lokal
       loadDraft();
       renderTemplates();
-
-      // Splash cepat 550ms lalu muat data
-      setTimeout(() => {
-        document.getElementById('splash').classList.add('hide');
-      }, 550);
-
       pingServer(false);
       loadReports(false);
     });
 
     // ========================================================
-    // API HELPER (CORS-SAFE TEXT/PLAIN UNTUK GAS)
+    // API HELPER
     // ========================================================
     async function apiGet(params) {
       const qs = new URLSearchParams(params).toString();
@@ -1187,7 +1483,7 @@
     }
 
     // ========================================================
-    // PING & TANGGAL JAKARTA
+    // PING & FORMAT TANGGAL / JAM KERJA
     // ========================================================
     async function pingServer(showNotice) {
       const dot = document.getElementById('connDot');
@@ -1237,7 +1533,7 @@
       const mo = m ? Number(m[2]) : 1;
       const d = m ? Number(m[3]) : 1;
       const dt = new Date(Date.UTC(y, mo - 1, d, 5, 0, 0));
-      const dayIdx = dt.getUTCDay(); // 0=Minggu .. 5=Jumat
+      const dayIdx = dt.getUTCDay();
       const isJumat = dayIdx === 5;
       const dd = String(d).padStart(2, '0');
       const mm = String(mo).padStart(2, '0');
@@ -1247,8 +1543,16 @@
         hari: NAMA_HARI[dayIdx] || '-',
         isJumat,
         jam_kerja: isJumat ? '06:30 WIB - 18:00 WIB' : '06:30 WIB - 17:00 WIB',
+        jam_pendek: isJumat ? '06:30 - 18:00 WIB' : '06:30 - 17:00 WIB',
         jam_akhir: isJumat ? '18:00 WIB' : '17:00 WIB'
       };
+    }
+
+    function formatJamPendek(str) {
+      const s = String(str || '').trim();
+      const m = s.match(/^(\d{1,2}:\d{2})\s*(?:WIB)?\s*[-–]\s*(\d{1,2}:\d{2})\s*(?:WIB)?$/i);
+      if (m) return `${m[1]} - ${m[2]} WIB`;
+      return s;
     }
 
     // ========================================================
@@ -1340,14 +1644,16 @@
         const witaCls  = r.approve_wita === 'OK'  ? 'done' : (r.approve_wita === 'REVISI'  ? 'rev' : '');
         const restuIco = r.approve_restu === 'OK' ? '✅' : (r.approve_restu === 'REVISI' ? '⚠️' : '⏳');
         const witaIco  = r.approve_wita === 'OK'  ? '✅' : (r.approve_wita === 'REVISI'  ? '⚠️' : '⏳');
-        const pdfInfo  = r.pdf_sent === 'YA' ? `<span class="badge badge-info">📄 PDF Terkirim</span>` : '';
+        const pdfInfo  = (r.status === 'APPROVED' && r.pdf_sent === 'YA')
+          ? `<span class="badge badge-info">📄 PDF Terkirim</span>`
+          : '';
 
         return `
           <div class="report-card">
             <div class="report-head">
-              <div>
+              <div style="min-width:0;">
                 <div class="form-no">Form #${esc(r.no_form)} <span class="meta-sub">• ${esc(r.total_tugas || (r.tasks||[]).length)} tugas</span></div>
-                <div class="meta-sub">${esc(info.hari)}, ${esc(info.tgl_indo)} • ${esc(r.jam_kerja)}</div>
+                <div class="meta-sub">${esc(info.hari)}, ${esc(info.tgl_indo)} • <span style="white-space:nowrap;">${esc(formatJamPendek(r.jam_kerja))}</span></div>
               </div>
               ${statusBadgeHtml(r.status)}
             </div>
@@ -1375,6 +1681,7 @@
       document.getElementById('detailTitle').textContent = `Laporan Form #${r.no_form}`;
       const restuDone = r.approve_restu === 'OK';
       const witaDone  = r.approve_wita === 'OK';
+      const isApproved = r.status === 'APPROVED';
 
       let actionHtml = `
         <div style="margin-top:12px;">
@@ -1394,23 +1701,26 @@
         </div>
       `;
 
-      // Aksi khusus pembuat laporan (muncul jika PIN sudah dibuka)
+      // Aksi khusus developer (hanya tampil saat PIN terbuka)
+      // Tombol Kirim PDF dikunci ketat: hanya aktif jika status === APPROVED
       if (state.pin) {
         actionHtml += `
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-            <div style="font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700;">Aksi Pembuat (PIN Terbuka):</div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700;">Aksi Developer (PIN Terbuka):</div>
             <div class="card-actions" style="margin-top:0;">
               <button type="button" class="btn btn-secondary btn-sm" onclick="startEditReport('${escAttr(r.id)}')">✏️ Edit</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="doResendPdf('${escAttr(r.id)}', ${r.status === 'APPROVED' ? 'false' : 'true'})">📄 Kirim PDF ke DM</button>
+              <button type="button" class="btn btn-secondary btn-sm" ${isApproved ? '' : 'disabled'} onclick="doResendPdf('${escAttr(r.id)}')">
+                ${isApproved ? '📄 Kirim Ulang PDF' : '🔒 PDF Menunggu Approve'}
+              </button>
               <button type="button" class="btn btn-danger btn-sm" onclick="askDeleteReport('${escAttr(r.id)}','${escAttr(r.no_form)}')">🗑️ Hapus</button>
             </div>
           </div>
         `;
       }
 
-      const info = r.pdf_sent === 'YA'
+      const info = (isApproved && r.pdf_sent === 'YA')
         ? `<div style="margin-top:8px; font-size:12px; color:#6ee7b7;">📄 PDF sudah terkirim ke DM (${esc(r.pdf_sent_at || '-')})</div>`
-        : `<div style="margin-top:8px; font-size:11px; color:var(--muted);">ℹ️ PDF otomatis terkirim ke DM pribadi setelah M Restu A &amp; Wiwi Juwita keduanya approve.</div>`;
+        : `<div style="margin-top:8px; font-size:11px; color:var(--muted);">ℹ️ PDF otomatis terkirim ke DM pribadi hanya setelah M Restu A &amp; Wiwi Juwita keduanya approve.</div>`;
 
       document.getElementById('detailBody').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -1483,10 +1793,10 @@
       }
     }
 
-    async function doResendPdf(id, force) {
+    async function doResendPdf(id) {
       toast('Membuat & mengirim PDF ke DM...');
       try {
-        const res = await apiPost({ action: 'resend_pdf', pin: state.pin, id, force });
+        const res = await apiPost({ action: 'resend_pdf', pin: state.pin, id, force: false });
         if (!res.ok) throw new Error(res.error || 'Gagal kirim PDF');
         toast('PDF berhasil dikirim ke chat pribadi ✅', 'ok');
         await loadReports(false);
@@ -1515,7 +1825,7 @@
     }
 
     // ========================================================
-    // BUILDER PREVIEW A4 LANDSCAPE (3 TTD TANPA LEELY)
+    // PREVIEW A4 LANDSCAPE (3 TTD TANPA LEELY)
     // ========================================================
     function buildA4Html(rec) {
       const info = getDayInfo(rec.tanggal);
@@ -1592,7 +1902,7 @@
     }
 
     // ========================================================
-    // TAB 2: PIN GATE (VERIFY KE BACKEND, TIDAK HARDCODE!)
+    // PIN GATE (VERIFIKASI KE BACKEND)
     // ========================================================
     async function verifyPin() {
       const pin = document.getElementById('pinInput').value.trim();
@@ -1618,6 +1928,7 @@
             localStorage.removeItem(PIN_LOCAL_KEY);
           }
           document.getElementById('pinInput').value = '';
+          updateDevBadge();
           showInputUnlocked();
           toast('Akses form terbuka ✅', 'ok');
         } else {
@@ -1642,6 +1953,7 @@
       state.pin = '';
       sessionStorage.removeItem(PIN_SESSION_KEY);
       localStorage.removeItem(PIN_LOCAL_KEY);
+      updateDevBadge();
       cancelEditMode();
       document.getElementById('inputFormWrap').style.display = 'none';
       document.getElementById('pinGate').style.display = 'block';
@@ -1649,7 +1961,7 @@
     }
 
     // ========================================================
-    // TAB 2: FORM INPUT, AUTO-SAVE & EDIT MODE
+    // FORM INPUT, AUTO-SAVE & EDIT MODE
     // ========================================================
     function loadDraft() {
       try {
@@ -1666,7 +1978,7 @@
     }
 
     function saveDraft() {
-      if (state.editingId) return; // Jangan timpa draft baru saat sedang edit laporan lama
+      if (state.editingId) return;
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(state.draft));
         const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1686,7 +1998,7 @@
     function updateShiftBanner(info) {
       const banner = document.getElementById('shiftBanner');
       document.getElementById('fHariLabel').textContent = `${info.hari}, ${info.tgl_indo}${info.isJumat ? ' (Jumat)' : ''}`;
-      document.getElementById('fJamLabel').textContent = info.jam_kerja;
+      document.getElementById('fJamLabel').textContent = info.jam_pendek;
       banner.classList.toggle('jumat', info.isJumat);
     }
 
@@ -1777,12 +2089,7 @@
         toast(`Maksimal ${MAX_TASKS} tugas per laporan.`, 'err');
         return;
       }
-      state.draft.tasks.push({
-        deskripsi: prefillDesc || '',
-        awal: '',
-        selesai: '',
-        catatan: ''
-      });
+      state.draft.tasks.push({ deskripsi: prefillDesc || '', awal: '', selesai: '', catatan: '' });
       renderTaskInputs();
       saveDraft();
     }
@@ -1808,18 +2115,15 @@
       document.getElementById('tplList').innerHTML = ROUTINE_TEMPLATES.map(name => `
         <button type="button" class="tpl-item" onclick="pickTemplate('${escAttr(name)}')">
           <span>${esc(name)}</span>
-          <strong style="color:#60a5fa;">+ Tambah</strong>
+          <strong style="color:#6ee7b7;">+ Tambah</strong>
         </button>
       `).join('');
     }
 
-    function openTemplateModal() {
-      openModal('modalTpl');
-    }
+    function openTemplateModal() { openModal('modalTpl'); }
 
     function pickTemplate(name) {
       const tasks = state.draft.tasks;
-      // Jika baris terakhir kosong, isi baris itu dulu agar tidak menyisakan baris kosong
       if (tasks.length === 1 && !String(tasks[0].deskripsi || '').trim()) {
         tasks[0].deskripsi = name;
         renderTaskInputs();
@@ -2045,7 +2349,7 @@
     }
 
     // ========================================================
-    // MODAL, TOAST & ESCAPE UTILS
+    // MODAL, TOAST & ESCAPE
     // ========================================================
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
